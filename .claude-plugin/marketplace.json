@@ -1,0 +1,11 @@
+{
+  "name": "clawd_pet-local",
+  "owner": { "name": "claude_pet" },
+  "plugins": [
+    {
+      "name": "clawd_pet",
+      "source": "./plugin",
+      "description": "A tiny voxel Clawd on your Windows taskbar that acts out what Claude Code is doing."
+    }
+  ]
+}

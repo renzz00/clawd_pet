@@ -159,7 +159,8 @@ check(world.pets[0].minis.length === 1 && scene.items.length === 3, 'a subagent 
 hook('SubagentStop', 'a', { agent_type: 'Explore', agent_id: 'x' });
 check(world.pets[0].minis.length === 0, 'SubagentStop sends the mini away');
 const p0 = world.pets[0];
-p0.setMood(Mood.Idle); run(0.1);
+world.pets.splice(1); // alone, so no wandering Clawd stands in front of him where we click
+p0.setMood(Mood.Idle); p0.petX = p0.targetX = 600; run(0.1); // clear of the screen edges for the throw below
 const r = p0.rect, mid = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 env.cursor = () => mid;
 world.leftDown(); world.leftUp();

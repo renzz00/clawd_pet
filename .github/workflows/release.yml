@@ -48,9 +48,9 @@ jobs:
           | Windows 10/11 | \`clawd_pet.zip\` | unzip it, run \`install.cmd\` |
           | macOS, Apple silicon | \`clawd-pet-$v-arm64.dmg\` | open it, drag **Clawd Pet** to Applications |
           | macOS, Intel | \`clawd-pet-$v-x64.dmg\` | open it, drag **Clawd Pet** to Applications |
-          | Debian, Ubuntu, Mint | \`clawd-pet-$v-x64.deb\` (\`-arm64.deb\` for ARM) | \`sudo apt install ./clawd-pet-*.deb\` |
-          | Fedora, RHEL, openSUSE | \`clawd-pet-$v-x64.rpm\` (\`-arm64.rpm\` for ARM) | \`sudo dnf install ./clawd-pet-*.rpm\` |
-          | any other Linux | \`clawd-pet-$v-x64.AppImage\` (\`-arm64.AppImage\` for ARM) | \`chmod +x\` it, then run it |
+          | Debian, Ubuntu, Mint | \`clawd-pet-$v-amd64.deb\` (\`-arm64.deb\` for ARM) | \`sudo apt install ./clawd-pet-*.deb\` |
+          | Fedora, RHEL, openSUSE | \`clawd-pet-$v-x86_64.rpm\` (\`-aarch64.rpm\` for ARM) | \`sudo dnf install ./clawd-pet-*.rpm\` |
+          | any other Linux | \`clawd-pet-$v-x86_64.AppImage\` (\`-arm64.AppImage\` for ARM) | \`chmod +x\` it, then run it |
 
           On macOS and Linux, start **Clawd Pet** once: he installs his Claude Code plugin with the \`claude\` command.
           The Mac app isn't notarized: the first time, right-click it in Applications and choose **Open**.

@@ -48,9 +48,9 @@ Download the file for your system from the [Releases page](https://github.com/re
 | System | File | Install |
 |---|---|---|
 | macOS (Apple silicon or Intel) | `clawd-pet-<version>-arm64.dmg` / `-x64.dmg` | open it and drag **Clawd Pet** to Applications |
-| Debian, Ubuntu, Mint | `clawd-pet-<version>-x64.deb` / `-arm64.deb` | `sudo apt install ./clawd-pet-*.deb` |
-| Fedora, RHEL, openSUSE | `clawd-pet-<version>-x64.rpm` / `-arm64.rpm` | `sudo dnf install ./clawd-pet-*.rpm` |
-| any other Linux | `clawd-pet-<version>-x64.AppImage` / `-arm64.AppImage` | `chmod +x clawd-pet-*.AppImage`, then run it |
+| Debian, Ubuntu, Mint | `clawd-pet-<version>-amd64.deb` / `-arm64.deb` | `sudo apt install ./clawd-pet-*.deb` |
+| Fedora, RHEL, openSUSE | `clawd-pet-<version>-x86_64.rpm` / `-aarch64.rpm` | `sudo dnf install ./clawd-pet-*.rpm` |
+| any other Linux | `clawd-pet-<version>-x86_64.AppImage` / `-arm64.AppImage` | `chmod +x clawd-pet-*.AppImage`, then run it |
 
 Start **Clawd Pet** once: he copies his plugin into his settings folder and installs it with the `claude` command, so
 from then on he comes out when a Claude Code session starts and goes home when Claude closes. Without the `claude`

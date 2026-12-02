@@ -1,0 +1,32 @@
+#!/bin/sh
+# Claude Code runs this for each of Clawd's hooks on macOS and Linux (on Windows the same hooks.json entry finds
+# clawd-hook.exe in this folder). It hands the hook's JSON to the running Clawd Pet app over localhost and prints
+# his reply (a "stop" from his menu). On SessionStart, if he isn't running, it brings him out. It never fails a hook:
+# Clawd must never get in Claude Code's way.
+payload=$(cat)
+if reply=$(printf '%s' "$payload" | curl -sf -m 2 -H 'X-Clawd-Pet: 1' -H "X-Claude-Host: ${CLAUDE_CODE_HOST_SESSION_ID:-}" \
+    -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:47291/hook 2>/dev/null); then
+  [ -n "$reply" ] && printf '%s' "$reply"
+  exit 0
+fi
+
+case "$payload" in
+  *'"hook_event_name":"SessionStart"'* | *'"hook_event_name": "SessionStart"'*) ;;
+  *) exit 0 ;;
+esac
+
+# Clawd Pet writes where it lives to this file each time it starts.
+if [ "$(uname -s)" = Darwin ]; then
+  launch="$HOME/Library/Application Support/clawd-pet/launch"
+  app=""; [ -f "$launch" ] && app=$(cat "$launch")
+  if [ -n "$app" ] && [ -e "$app" ]; then open -g "$app"; else open -g -b dev.clawdpet.app 2>/dev/null; fi
+else
+  launch="${XDG_CONFIG_HOME:-$HOME/.config}/clawd-pet/launch"
+  exe=""; [ -f "$launch" ] && exe=$(cat "$launch")
+  if [ -z "$exe" ] || [ ! -x "$exe" ]; then exe=$(command -v clawd-pet 2>/dev/null); fi
+  if [ -n "$exe" ]; then
+    if command -v setsid >/dev/null 2>&1; then setsid "$exe" >/dev/null 2>&1 </dev/null &
+    else nohup "$exe" >/dev/null 2>&1 </dev/null & fi
+  fi
+fi
+exit 0

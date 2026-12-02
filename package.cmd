@@ -3,6 +3,7 @@ rem Builds dist\clawd_pet.zip: the plugin (with plugin\bin\claude_pet.exe as it 
 rem Run build.cmd first if you changed claude_pet.cs.
 cd /d "%~dp0"
 if not exist plugin\bin\claude_pet.exe (echo plugin\bin\claude_pet.exe is missing: run build.cmd first & exit /b 1)
+if not exist plugin\bin\clawd-hook.exe (echo plugin\bin\clawd-hook.exe is missing: run build.cmd first & exit /b 1)
 if exist dist rmdir /s /q dist
 mkdir dist\clawd_pet\.claude-plugin
 copy /y .claude-plugin\marketplace.json dist\clawd_pet\.claude-plugin\ >nul

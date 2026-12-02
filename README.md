@@ -1,6 +1,6 @@
 # clawd_pet
 
-A tiny voxel Clawd that walks on your Windows taskbar and reacts to Claude Code.
+A tiny voxel Clawd that walks on your taskbar (Windows) or Dock and panels (macOS, Linux) and reacts to Claude Code.
 
 ![Seven Clawds for seven sessions, each busy with something different](gifs/all_working.gif)
 
@@ -40,6 +40,25 @@ If you only use Claude Desktop and don't have the `claude` command, the installe
 type into Claude Code instead.
 
 **Update:** right-click Clawd, **Quit**, then run the new version's `install.cmd`.
+
+### macOS and Linux
+Clawd Pet for macOS and Linux is a separate app (`crossplatform/`, see below) with the same Clawd, states and menu.
+Download the build for your system from the **build** workflow's artifacts (or build it yourself):
+
+| System | File | Install |
+|---|---|---|
+| macOS (Apple silicon or Intel) | `clawd-pet-<version>-arm64.dmg` / `-x64.dmg` | open it and drag **Clawd Pet** to Applications |
+| Debian, Ubuntu, Mint | `clawd-pet-<version>-x64.deb` / `-arm64.deb` | `sudo apt install ./clawd-pet-*.deb` |
+| Fedora, RHEL, openSUSE | `clawd-pet-<version>-x64.rpm` / `-arm64.rpm` | `sudo dnf install ./clawd-pet-*.rpm` |
+| any other Linux | `clawd-pet-<version>-x64.AppImage` / `-arm64.AppImage` | `chmod +x clawd-pet-*.AppImage`, then run it |
+
+Start **Clawd Pet** once: he copies his plugin into his settings folder and installs it with the `claude` command, so
+from then on he comes out when a Claude Code session starts and goes home when Claude closes. Without the `claude`
+command he says so; install Claude Code, then right-click him, **Set up the Claude Code plugin**.
+
+The app isn't notarized by Apple: the first time, right-click **Clawd Pet** in Applications and choose **Open** (or
+run `xattr -dr com.apple.quarantine "/Applications/Clawd Pet.app"`). The hook script needs `curl`, which macOS and
+nearly every Linux desktop have.
 
 **Uninstall:** quit Clawd, run these, then delete `%LOCALAPPDATA%\claude_pet`:
 
@@ -128,9 +147,37 @@ tool step (it can't interrupt text that is already streaming).
 `plugin\bin`. Quit Clawd first: the plugin runs that copy. `claude_pet.exe --selftest` runs the checks.
 `package.cmd` then makes the release zip, `dist\clawd_pet.zip` (the plugin, its marketplace and `install.cmd`).
 
+## macOS and Linux: how the port works
+`crossplatform/` is an Electron app. The Windows app's logic is ported line for line to JavaScript
+(`src/core/` for the sprites, hook events, usage and physics; `src/pet.js` for the Clawds themselves), and
+`src/main.js` is the platform side:
+
+- **Drawing:** one transparent overlay window per display, click-through except right over a Clawd or a mini (or while
+  you hold one). macOS: a non-activating panel above the Dock; Linux: runs under X11 (XWayland on Wayland desktops,
+  which don't let a window place itself or stay on top) and needs a compositor for transparency, as every modern
+  desktop has.
+- **Hooks:** the same plugin. `hooks.json` runs `bin/clawd-hook` in exec form (no shell): on macOS and Linux that's a
+  `sh` script that posts the hook's JSON to the app on `127.0.0.1:47291` with `curl` and prints his reply; Windows
+  finds `bin/clawd-hook.exe`. The endpoint only takes requests carrying the script's header and no `Origin`, so a web
+  page can't reach it. On `SessionStart` with no app running, the script starts it (the app writes where it lives to
+  `launch` in its settings folder).
+- **Fullscreen:** macOS keeps him off a fullscreen app's Space; Linux checks the active window with `xprop`.
+- **Clicking him:** opens the Claude Desktop session (`claude://`) where Desktop is installed, else a terminal running
+  `claude` (Terminal on macOS; the first of `x-terminal-emulator`, GNOME Terminal, Konsole, Xfce Terminal, kitty,
+  Alacritty, WezTerm or xterm on Linux).
+- **Settings and log:** `settings.json` and `events.log` in `~/Library/Application Support/clawd-pet` (macOS) or
+  `~/.config/clawd-pet` (Linux).
+- **Not ported:** the terminal status line (a plugin can't set one; usage comes from `claude -p /usage`, as in Desktop).
+
+Develop with Node 22 or newer: `cd crossplatform`, `npm ci`, `npm start` runs it from source (it works on Windows
+too, for trying changes), `npm test` runs its checks. Packages: `npm run dist:linux` on Linux (`rpm` installed for
+the .rpm), `npm run dist:mac` on a Mac, or push to GitHub and let `.github/workflows/build.yml` build them all.
+`npm run icon` redraws `build/icon.png` from the sprite.
+
 ## Running from source
 This folder is a local plugin marketplace (`.claude-plugin\marketplace.json`) holding one plugin, `clawd_pet`
-(`plugin\`: its manifest, `hooks\hooks.json`, and `bin\claude_pet.exe`). Install it once:
+(`plugin\`: its manifest, `hooks\hooks.json`, `bin\clawd-hook.exe` and `bin\claude_pet.exe` for Windows, and the
+`bin\clawd-hook` script for macOS and Linux). Install it once:
 
 ```powershell
 claude plugin marketplace add <path to this folder>

@@ -1,4 +1,8 @@
+# Windows builds (build.cmd) and the release zip (package.cmd); the zip is how Windows installs are shipped
 *.exe
 dist/
 screenshots/
 preview.png
+
+# the macOS/Linux app's dependencies and packages
+crossplatform/node_modules/

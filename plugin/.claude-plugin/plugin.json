@@ -1,0 +1,5 @@
+{
+  "name": "clawd_pet",
+  "version": "1.2.0",
+  "description": "A tiny voxel Clawd on your Windows taskbar that acts out what Claude Code is doing: thinking, reading, searching, writing, running commands, planning, asking you, subagents, turn ends and more. He comes out when a session starts and goes home when Claude closes."
+}

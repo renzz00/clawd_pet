@@ -1,0 +1,67 @@
+{
+  "name": "clawd-pet",
+  "productName": "Clawd Pet",
+  "version": "1.2.0",
+  "description": "A tiny voxel Clawd on your screen that acts out what Claude Code is doing.",
+  "main": "src/main.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "author": "clawd-pet",
+  "homepage": "https://claude.com/claude-code",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/selftest.js",
+    "icon": "node build/make-icon.js",
+    "dist:linux": "electron-builder --linux AppImage deb rpm --x64",
+    "dist:mac": "electron-builder --mac dmg zip --arm64 --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "dev.clawdpet.app",
+    "productName": "Clawd Pet",
+    "artifactName": "clawd-pet-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../plugin",
+        "to": "marketplace/plugin",
+        "filter": [
+          "**/*",
+          "!bin/*.exe"
+        ]
+      },
+      {
+        "from": "../.claude-plugin",
+        "to": "marketplace/.claude-plugin"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "LSUIElement": true
+      },
+      "identity": "-"
+    },
+    "dmg": {
+      "title": "Clawd Pet"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "executableName": "clawd-pet",
+      "synopsis": "A tiny voxel Clawd that acts out what Claude Code is doing",
+      "maintainer": "clawd-pet"
+    }
+  }
+}

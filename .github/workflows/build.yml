@@ -1,0 +1,46 @@
+# Builds Clawd Pet for Linux (AppImage, deb, rpm) and macOS (dmg, zip), x64 and arm64, and keeps them as
+# downloadable artifacts of the run. Push to GitHub, or run it by hand from the Actions tab.
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: crossplatform } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: crossplatform/package-lock.json }
+      - run: chmod +x ../plugin/bin/clawd-hook   # in case the repo was committed from Windows
+      - run: sudo apt-get update && sudo apt-get install -y rpm   # rpmbuild, for the .rpm
+      - run: npm ci
+      - run: npm test
+      - run: npx electron-builder --linux AppImage deb rpm --x64 --arm64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clawd-pet-linux
+          path: |
+            crossplatform/dist/*.AppImage
+            crossplatform/dist/*.deb
+            crossplatform/dist/*.rpm
+
+  mac:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: crossplatform } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: crossplatform/package-lock.json }
+      - run: chmod +x ../plugin/bin/clawd-hook
+      - run: npm ci
+      - run: npm test
+      - run: npx electron-builder --mac dmg zip --arm64 --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clawd-pet-mac
+          path: |
+            crossplatform/dist/*.dmg
+            crossplatform/dist/*.zip

@@ -66,7 +66,11 @@ static class Hook
                 // A Claude Code session is starting and Clawd isn't out: bring him. Only on SessionStart, so a Quit
                 // from his menu holds until the next session. Shell-started, so he doesn't hold Claude Code's pipes open.
                 if (Regex.IsMatch(json, "\"hook_event_name\"\\s*:\\s*\"SessionStart\""))
-                    Process.Start(new ProcessStartInfo(Application.ExecutablePath) { UseShellExecute = true });
+                {
+                    // the plugin runs this exe as bin\clawd-hook.exe; the pet itself is claude_pet.exe beside it
+                    string pet = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "claude_pet.exe");
+                    Process.Start(new ProcessStartInfo(File.Exists(pet) ? pet : Application.ExecutablePath) { UseShellExecute = true });
+                }
                 return 0;
             }
             // set by Claude Desktop for the sessions it hosts (local_...); absent in a plain terminal
@@ -2518,7 +2522,7 @@ static class SelfTest
         if (plugHooks != null)
         {
             var ph = (js.DeserializeObject(File.ReadAllText(plugHooks)) as Dictionary<string, object>)["hooks"] as Dictionary<string, object>;
-            Check(Installer.Events.All(ph.ContainsKey) && ph.ContainsKey("SessionStart") && File.ReadAllText(plugHooks).Contains("${CLAUDE_PLUGIN_ROOT}/bin/claude_pet.exe"),
+            Check(Installer.Events.All(ph.ContainsKey) && ph.ContainsKey("SessionStart") && File.ReadAllText(plugHooks).Contains("\"${CLAUDE_PLUGIN_ROOT}/bin/clawd-hook\""),
                   "the plugin hooks every event Clawd understands, plus SessionStart to bring him out");
         }
         string pretty = Installer.Pretty(twice);

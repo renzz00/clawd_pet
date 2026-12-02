@@ -43,7 +43,7 @@ type into Claude Code instead.
 
 ### macOS and Linux
 Clawd Pet for macOS and Linux is a separate app (`crossplatform/`, see below) with the same Clawd, states and menu.
-Download the build for your system from the **build** workflow's artifacts (or build it yourself):
+Download the file for your system from the [Releases page](https://github.com/renzz00/clawd_pet/releases):
 
 | System | File | Install |
 |---|---|---|
@@ -171,7 +171,13 @@ tool step (it can't interrupt text that is already streaming).
 
 Develop with Node 22 or newer: `cd crossplatform`, `npm ci`, `npm start` runs it from source (it works on Windows
 too, for trying changes), `npm test` runs its checks. Packages: `npm run dist:linux` on Linux (`rpm` installed for
-the .rpm), `npm run dist:mac` on a Mac, or push to GitHub and let `.github/workflows/build.yml` build them all.
+the .rpm), `npm run dist:mac` on a Mac, or push to GitHub and let `.github/workflows/build.yml` build them all
+(Windows zip included).
+
+**Releasing:** set the new version in `crossplatform/package.json` (`npm version 1.2.0 --no-git-tag-version` in
+`crossplatform`), commit, then push a matching tag: `git tag v1.2.0` and `git push origin v1.2.0`.
+`.github/workflows/release.yml` builds everything and publishes the GitHub release with the Windows zip and the macOS
+and Linux packages attached. Bump `version` in `plugin/.claude-plugin/plugin.json` too whenever the plugin changes.
 `npm run icon` redraws `build/icon.png` from the sprite.
 
 ## Running from source

@@ -1,0 +1,59 @@
+# Publishes a GitHub release when a version tag is pushed:
+#   git tag v1.2.0 && git push origin v1.2.0
+# The tag must match crossplatform/package.json's version (the package file names carry it). It builds everything
+# with build.yml, then creates the release with the Windows zip and the macOS and Linux packages attached.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # to create the release
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: the tag matches the app's version
+        run: |
+          version="v$(node -p "require('./crossplatform/package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, but crossplatform/package.json says $version. Bump the version (or tag $version)."
+            exit 1
+          fi
+
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      - name: publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          ls -l files
+          cat > notes.md <<EOF
+          ## Download
+
+          | System | File | Install |
+          |---|---|---|
+          | Windows 10/11 | \`clawd_pet.zip\` | unzip it, run \`install.cmd\` |
+          | macOS, Apple silicon | \`clawd-pet-$v-arm64.dmg\` | open it, drag **Clawd Pet** to Applications |
+          | macOS, Intel | \`clawd-pet-$v-x64.dmg\` | open it, drag **Clawd Pet** to Applications |
+          | Debian, Ubuntu, Mint | \`clawd-pet-$v-x64.deb\` (\`-arm64.deb\` for ARM) | \`sudo apt install ./clawd-pet-*.deb\` |
+          | Fedora, RHEL, openSUSE | \`clawd-pet-$v-x64.rpm\` (\`-arm64.rpm\` for ARM) | \`sudo dnf install ./clawd-pet-*.rpm\` |
+          | any other Linux | \`clawd-pet-$v-x64.AppImage\` (\`-arm64.AppImage\` for ARM) | \`chmod +x\` it, then run it |
+
+          On macOS and Linux, start **Clawd Pet** once: he installs his Claude Code plugin with the \`claude\` command.
+          The Mac app isn't notarized: the first time, right-click it in Applications and choose **Open**.
+          EOF
+          gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
+            --notes-file notes.md --generate-notes --verify-tag

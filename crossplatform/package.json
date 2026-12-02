@@ -1,7 +1,7 @@
 {
   "name": "clawd-pet",
   "productName": "Clawd Pet",
-  "version": "1.2.0",
+  "version": "1.1.0",
   "description": "A tiny voxel Clawd on your screen that acts out what Claude Code is doing.",
   "main": "src/main.js",
   "license": "UNLICENSED",

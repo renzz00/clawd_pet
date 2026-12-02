@@ -1,12 +1,35 @@
-# Builds Clawd Pet for Linux (AppImage, deb, rpm) and macOS (dmg, zip), x64 and arm64, and keeps them as
-# downloadable artifacts of the run. Push to GitHub, or run it by hand from the Actions tab.
+# Builds Clawd Pet for every platform and keeps the files as downloadable artifacts of the run:
+#   Windows: dist/clawd_pet.zip (claude_pet.exe and the plugin, with install.cmd), after its self-test
+#   Linux:   AppImage, deb, rpm (x64, arm64)        macOS: dmg, zip (Apple silicon, Intel)
+# Runs on every branch push and by hand from the Actions tab; release.yml calls it to build a release.
 name: build
 
 on:
   push:
+    branches: ['**']   # tags go to release.yml instead
   workflow_dispatch:
+  workflow_call:
 
 jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .\build.cmd
+        shell: cmd
+      - name: self-test
+        shell: pwsh
+        run: |
+          $out = ./claude_pet.exe --selftest | Out-String   # piping makes PowerShell wait for the GUI exe
+          $out
+          if ($out -notmatch 'selftest ok') { exit 1 }
+      - run: .\package.cmd
+        shell: cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clawd-pet-windows
+          path: dist/clawd_pet.zip
+
   linux:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: crossplatform } }
